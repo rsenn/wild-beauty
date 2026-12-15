@@ -21,6 +21,23 @@ export const config = {
   toolTimeoutMs: 30000,
 };
 
+// the image tool (docs/WAND.md): WB_IMGPROC, else `opencv-imgproc`; asked per call so tests can change the env
+export const imgprocTool = () => process.env.WB_IMGPROC ?? 'opencv-imgproc';
+
+// the tool of `cutout` only: WB_IMGPROC, else `ort-imgproc` (RMBG through qjs-ort; it implements nothing but the
+// background removal) when installed, else `opencv-imgproc`. segment, cutpoly and edgemap always use imgprocTool()
+export const cutoutTool = () => process.env.WB_IMGPROC ?? (Bun.which('ort-imgproc') ? 'ort-imgproc' : 'opencv-imgproc');
+
+// the environment the tool runs with: nothing of the server's, only what it needs
+export const imgprocEnv = () => ({
+  PATH: process.env.PATH,
+  LANG: 'C',
+  HOME: process.env.HOME ?? '/tmp',
+  ...(process.env.WB_MODELS_DIR && { WB_MODELS_DIR: process.env.WB_MODELS_DIR }),
+  // the opencv-imgproc that ort-imgproc calls for refine and outlines
+  ...(process.env.WB_OPENCV_IMGPROC && { WB_OPENCV_IMGPROC: process.env.WB_OPENCV_IMGPROC }),
+});
+
 export const HASH = /^[0-9a-f]{64}$/;
 
 // names under uploads/ that may be served: <hash>.<ext>, <hash>.display.<ext> or

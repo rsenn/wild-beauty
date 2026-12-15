@@ -127,7 +127,7 @@ Options are name value or name=value. A job file gives the same keys as json.
 Output is NDJSON on stdout, the last line is the result. Progress lines come with the progress flag.
 The server spawns it, reads lines, kills it when the request closes.
 Contract in docs/opencv-imgproc.md. The qjs-opencv copy must stay identical.
-Env: WB_IMGPROC picks another binary, WB_MODELS_DIR points at the onnx models.
+Env: WB_IMGPROC picks another binary (default opencv-imgproc; the cutout route alone prefers ort-imgproc from qjs-ort, RMBG, when it is installed), WB_OPENCV_IMGPROC picks the opencv tool behind it, WB_MODELS_DIR points at the onnx models.
 
 To add a command you edit the qjs-opencv repo, then update the contract, then call it from a route like cutout.js.
 

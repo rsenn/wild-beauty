@@ -5,7 +5,7 @@
 // request kills the tool.
 import { mkdirSync, rmSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
-import { HASH, config } from '../config.js';
+import { HASH, config, cutoutTool, imgprocEnv } from '../config.js';
 import { log, logCommand } from '../log.js';
 import { sessionFor } from '../session.js';
 import { peer } from '../events.js';
@@ -13,7 +13,6 @@ import { keepCookie, storeFile } from './uploads.js';
 import { lines } from '../media/lines.js';
 import { photoFile } from './segment.js';
 
-const TOOL = process.env.WB_IMGPROC ?? 'opencv-imgproc';
 const MODELS = process.env.WB_MODELS_DIR;
 const VIEW_SIZE = 1024;
 
@@ -39,9 +38,13 @@ export function subjects(event) {
   return outlines.length ? { outlines } : {};
 }
 
-export const cutoutArgs = ({ file, out }) => {
+// the quality a user picks (fast, normal, accurate): `ort-imgproc` maps it to a model, `opencv-imgproc` ignores it
+const QUALITIES = ['fast', 'normal', 'accurate'];
+
+export const cutoutArgs = ({ file, out, quality }) => {
   const args = ['cutout', '--in', file, '--out', resolve(out, 'cut.png'), '--view-size', String(VIEW_SIZE), '--phases', 'preview,final', '--refine', 'guided', '--subjects', 'all', '--progress', ...OUTLINE];
 
+  if(QUALITIES.includes(quality)) args.push('--quality', quality);
   if(MODELS) args.push('--models-dir', MODELS);
 
   return args;
@@ -67,17 +70,17 @@ export async function cutoutRoute(req) {
 
   mkdirSync(out, { recursive: true });
 
-  const argv = [TOOL, ...cutoutArgs({ file, out })];
+  const argv = [cutoutTool(), ...cutoutArgs({ file, out, quality: body.quality })];
 
   logCommand(argv);
 
   let proc;
 
   try {
-    proc = Bun.spawn(argv, { env: { PATH: process.env.PATH, LANG: 'C', HOME: process.env.HOME ?? '/tmp', ...(MODELS && { WB_MODELS_DIR: MODELS }) }, stdin: 'ignore', stdout: 'pipe', stderr: 'ignore', killSignal: 'SIGKILL' });
+    proc = Bun.spawn(argv, { env: imgprocEnv(), stdin: 'ignore', stdout: 'pipe', stderr: 'ignore', killSignal: 'SIGKILL' });
   } catch(e) {
     rmSync(out, { recursive: true, force: true });
-    log('exec', `-> ${TOOL} failed to start: ${e.message}`);
+    log('exec', `-> ${argv[0]} failed to start: ${e.message}`);
 
     return fail(503, 'no-tool', 'background removal is not available');
   }

@@ -9,14 +9,13 @@
 //   left transparent instead (a PNG, no model).
 import { existsSync, mkdirSync, readdirSync, rmSync } from 'node:fs';
 import { basename, resolve } from 'node:path';
-import { HASH, config } from '../config.js';
+import { HASH, config, imgprocEnv, imgprocTool } from '../config.js';
 import { log, logCommand } from '../log.js';
 import { lines } from '../media/lines.js';
 import { sessionFor } from '../session.js';
 import { peer } from '../events.js';
 import { keepCookie, storeFile } from './uploads.js';
 
-const TOOL = process.env.WB_IMGPROC ?? 'opencv-imgproc';
 const MODELS = process.env.WB_MODELS_DIR;
 const VIEW_SIZE = 1024;
 
@@ -125,7 +124,7 @@ export function polygonArgs({ file, polygon, out, action }) {
   const mask = FILLS.includes(action) ? ['--mask-out', resolve(out, 'mask.png')] : [];
   const mode = cutpolyMode();
 
-  if(mode) return [TOOL, 'cutpoly', '--in', file, '--out', resolve(out, 'cut.png'), '--polygon', JSON.stringify(polygon), '--refine', mode, ...mask];
+  if(mode) return [imgprocTool(), 'cutpoly', '--in', file, '--out', resolve(out, 'cut.png'), '--polygon', JSON.stringify(polygon), '--refine', mode, ...mask];
 
   return [PYTHON, '-I', LASSO, '--image', file, '--polygon', JSON.stringify(polygon), '--out', resolve(out, 'cut.png'), ...mask];
 }
@@ -174,12 +173,12 @@ export async function segmentRoute(req) {
   mkdirSync(out, { recursive: true });
 
   const fill = body.fill !== false;
-  const argv = polygon ? polygonArgs({ file, polygon, out, action }) : [TOOL, ...segmentArgs({ file, points, out, cache, pick: body.pick, region: cleanRegion(body.region), action })];
+  const argv = polygon ? polygonArgs({ file, polygon, out, action }) : [imgprocTool(), ...segmentArgs({ file, points, out, cache, pick: body.pick, region: cleanRegion(body.region), action })];
 
   const spawn = (args, stdin = 'ignore') => {
     logCommand(args);
 
-    return Bun.spawn(args, { env: { PATH: process.env.PATH, LANG: 'C', HOME: process.env.HOME ?? '/tmp', ...(MODELS && { WB_MODELS_DIR: MODELS }) }, stdin, stdout: 'pipe', stderr: 'ignore', killSignal: 'SIGKILL' });
+    return Bun.spawn(args, { env: imgprocEnv(), stdin, stdout: 'pipe', stderr: 'ignore', killSignal: 'SIGKILL' });
   };
   let proc;
   // take and erase: tools/inpaint.py starts with the tool and loads its model and the photo
@@ -299,4 +298,4 @@ export async function segmentRoute(req) {
   return new Response(stream, { headers: { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store', 'x-accel-buffering': 'no', 'set-cookie': keepCookie(session) } });
 }
 
-export const toolAvailable = () => !!Bun.which(TOOL);
+export const toolAvailable = () => !!Bun.which(imgprocTool());

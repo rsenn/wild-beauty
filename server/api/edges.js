@@ -6,12 +6,12 @@
 // (no tool installed, too slow), so the lasso never waits for it for good.
 import { mkdirSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { HASH, config } from '../config.js';
+import { HASH, config, imgprocEnv, imgprocTool } from '../config.js';
 import { log, logCommand } from '../log.js';
 import { lines } from '../media/lines.js';
 import { photoFile } from './segment.js';
 
-const tool = () => process.env.WB_IMGPROC ?? 'opencv-imgproc';
+const tool = imgprocTool;
 const MIN_SIZE = 128;
 const MAX_SIZE = 1024;
 const TIMEOUT_MS = 30000;
@@ -40,7 +40,7 @@ export async function edgesRoute(req, hash) {
 
   try {
     logCommand(argv);
-    proc = Bun.spawn(argv, { env: { PATH: process.env.PATH, LANG: 'C', HOME: process.env.HOME ?? '/tmp', ...(process.env.WB_MODELS_DIR && { WB_MODELS_DIR: process.env.WB_MODELS_DIR }) }, stdin: 'ignore', stdout: 'pipe', stderr: 'ignore', killSignal: 'SIGKILL' });
+    proc = Bun.spawn(argv, { env: imgprocEnv(), stdin: 'ignore', stdout: 'pipe', stderr: 'ignore', killSignal: 'SIGKILL' });
   } catch(e) {
     rmSync(out, { recursive: true, force: true });
     log('exec', `-> ${argv[0]} failed to start: ${e.message}`);
