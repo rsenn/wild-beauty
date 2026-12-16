@@ -391,7 +391,7 @@ Rules the route keeps:
   After streaming has started errors are `result` lines with `ok:false` or the `failed` event.
 - The scratch directory of a request is removed in `finally`.
 
-Configuration: `WB_IMGPROC` (tool, default `opencv-imgproc`; for `cutout` alone the default is `ort-imgproc` when qjs-ort installed it, which implements only the background removal; `imgprocTool()` and `cutoutTool()` in `server/config.js`), `WB_OPENCV_IMGPROC` (the opencv tool that `ort-imgproc` calls, passed on to it), `WB_MODELS_DIR`, `WB_PYTHON`
+Configuration: `WB_IMGPROC` (tool, default `opencv-imgproc`; for `cutout` alone the default is `ort-imgproc` when qjs-ort installed it, which implements only the background removal; `imgprocTool()` and `cutoutTool()` in `server/config.js`), `WB_IMGPROC_SERVE=0` (no warm server for cutout, see docs/EDITOR.md), `WB_SERVE_IDLE_MS` (idle stop, default 10 minutes), `WB_OPENCV_IMGPROC` (the opencv tool that `ort-imgproc` calls, passed on to it), `WB_MODELS_DIR`, `WB_PYTHON`
 (default `~/.local/share/wild-beauty/inpaint-venv/bin/python`, else `python3`),
 `WB_DATA` / `WB_UPLOADS` (tests run on scratch directories).
 

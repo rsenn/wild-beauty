@@ -12,6 +12,10 @@ import { peer } from '../events.js';
 import { keepCookie, storeFile } from './uploads.js';
 import { lines } from '../media/lines.js';
 import { photoFile } from './segment.js';
+import { createServer } from '../media/imgproc-server.js';
+
+// one warm `ort-imgproc serve` for all cutouts, stopped after 10 minutes without one (WB_IMGPROC_SERVE=0 turns it off)
+export const cutoutServer = createServer({ tool: cutoutTool, env: imgprocEnv, enabled: () => process.env.WB_IMGPROC_SERVE !== '0', idleMs: Number(process.env.WB_SERVE_IDLE_MS) || 10 * 60 * 1000 });
 
 const MODELS = process.env.WB_MODELS_DIR;
 const VIEW_SIZE = 1024;
@@ -38,13 +42,14 @@ export function subjects(event) {
   return outlines.length ? { outlines } : {};
 }
 
-// the quality a user picks (fast, normal, accurate): `ort-imgproc` maps it to a model, `opencv-imgproc` ignores it
+// the quality a user picks (fast, normal, accurate; normal when none or a bad one): `ort-imgproc` maps it to a model,
+// `opencv-imgproc` ignores it (docs/EDITOR.md, server cutout)
 const QUALITIES = ['fast', 'normal', 'accurate'];
 
-export const cutoutArgs = ({ file, out, quality }) => {
+export const cutoutArgs = ({ file, out, quality = 'normal' }) => {
   const args = ['cutout', '--in', file, '--out', resolve(out, 'cut.png'), '--view-size', String(VIEW_SIZE), '--phases', 'preview,final', '--refine', 'guided', '--subjects', 'all', '--progress', ...OUTLINE];
 
-  if(QUALITIES.includes(quality)) args.push('--quality', quality);
+  args.push('--quality', QUALITIES.includes(quality) ? quality : 'normal');
   if(MODELS) args.push('--models-dir', MODELS);
 
   return args;
@@ -74,9 +79,12 @@ export async function cutoutRoute(req) {
 
   logCommand(argv);
 
+  const args = argv.slice(1);
+  const served = await cutoutServer.start(args);
   let proc;
 
-  try {
+  // no server: one process per request
+  if(!served) try {
     proc = Bun.spawn(argv, { env: imgprocEnv(), stdin: 'ignore', stdout: 'pipe', stderr: 'ignore', killSignal: 'SIGKILL' });
   } catch(e) {
     rmSync(out, { recursive: true, force: true });
@@ -98,7 +106,7 @@ export async function cutoutRoute(req) {
       };
 
       try {
-        for await (const line of lines(proc.stdout)) {
+        for await (const line of served ?? lines(proc.stdout)) {
           let event;
 
           try {
@@ -110,7 +118,7 @@ export async function cutoutRoute(req) {
           if(event.event === 'progress') send({ event: 'progress', phase: event.phase, percent: event.percent });
           else if(event.event === 'result' && event.ok) {
             const path = event.output?.path && resolve(out, basename(event.output.path));
-            const record = path && (await storeFile(session, path, 'cutout.png', { displayMax: 2048 }).catch(() => null));
+            const record = path && !closed && (await storeFile(session, path, 'cutout.png', { displayMax: 2048 }).catch(() => null));
 
             if(record) send({ event: 'derived', phase: event.phase ?? 'final', record, ...subjects(event) });
           } else if(event.event === 'result') send({ event: 'error', code: event.error?.code ?? 'failed' });
@@ -124,12 +132,13 @@ export async function cutoutRoute(req) {
       }
     },
     cancel() {
+      // a served request runs to its end (it cannot be cancelled): its lines are read and dropped
       closed = true;
-      proc.kill();
+      proc?.kill();
     },
   });
 
-  req.signal.addEventListener('abort', () => proc.kill());
+  req.signal.addEventListener('abort', () => proc?.kill());
 
   return new Response(stream, { headers: { 'content-type': 'application/x-ndjson', 'cache-control': 'no-store', 'x-accel-buffering': 'no', 'set-cookie': keepCookie(session) } });
 }

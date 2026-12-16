@@ -23,7 +23,7 @@ describe('the subjects of a result (outlines as fractions)', () => {
 describe('the quality of a cutout', () => {
   const base = { file: '/p/a.jpg', out: '/o' };
 
-  test('fast, normal and accurate become --quality; no value or a bad one adds nothing', async () => {
+  test('fast, normal and accurate become --quality; no value or a bad one is normal', async () => {
     const { cutoutArgs } = await import('../server/api/cutout.js');
     const at = (args) => args.indexOf('--quality');
 
@@ -33,10 +33,13 @@ describe('the quality of a cutout', () => {
       expect(args[at(args) + 1]).toBe(quality);
     }
 
-    expect(at(cutoutArgs(base))).toBe(-1);
-    expect(at(cutoutArgs({ ...base, quality: 'best' }))).toBe(-1);
-    expect(at(cutoutArgs({ ...base, quality: '--evil' }))).toBe(-1);
-    expect(at(cutoutArgs({ ...base, quality: ['fast'] }))).toBe(-1);
+    // no value or a bad one is normal (RMBG-1.4), never passed through
+    for(const quality of [undefined, 'best', '--evil', ['fast'], null]) {
+      const args = cutoutArgs({ ...base, quality });
+
+      expect(args.filter((a) => a == '--quality').length).toBe(1);
+      expect(args[at(args) + 1]).toBe('normal');
+    }
   });
 });
 

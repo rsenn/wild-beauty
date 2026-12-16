@@ -91,6 +91,7 @@ Photos go through three stages.
 
 Files:
 - server/media/run.js      run any external tool, argv array, never a shell, timeout, output cap
+- server/media/imgproc-server.js  the warm ort-imgproc serve of the cutout route: json lines in and out, queue, idle stop after 10 min, fallback to one process per request (WB_IMGPROC_SERVE=0 turns it off, WB_SERVE_IDLE_MS)
 - server/media/tools.js    which tools exist, detected once at start. ImageMagick here is 6.9.12 Q16, so convert and identify, no magick
 - server/media/ingest.js probe.js palette.js color.js
 - server/media/bake.js     the bake, keeps non sRGB icc profiles

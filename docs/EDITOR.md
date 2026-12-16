@@ -593,6 +593,21 @@ holes, each now has a button path next to the gesture):
 
 **Server cutout** (E127, E128; tool contract `opencv-imgproc.md` S14, S4):
 
+- **Quality (decided 2026-12-16)**: `POST /api/cutout` takes `quality` fast, normal or accurate; the default
+  is **normal** (RMBG-1.4, about 4.5 s for 480x640 on the CPU, 3.4 s on the GPU). RMBG-2.0 was tried and
+  dropped (25-50 s, too slow for an interactive editor; the user decided on RMBG-1.4 only): `ort-imgproc`
+  runs RMBG-1.4 for normal and accurate, u2netp for fast, which finds no subject in some photos (E_METHOD). A bad value counts as no value. `opencv-imgproc` ignores the option. Open: the picker.
+- **Warm server (decided 2026-12-16)**: a cold `ort-imgproc` process costs about 5 s (CUDA start, model load), a
+  warm request 0.6 s. The cutout route therefore keeps one `ort-imgproc serve --preload normal` running
+  (`server/media/imgproc-server.js`): one JSON line `{id, args}` per request on its stdin, reply lines with the
+  same `id` on stdout, a request ends with the first `result` that is a failure or not the preview. Requests
+  run one at a time and queue. A request cannot be cancelled while it runs, so when the client leaves (Cancel,
+  closed request) the route drops that request's lines and lets it finish (a few seconds); the server is not
+  killed, that would lose the warm model. A request stuck for 60 s kills the server (the next one starts a
+  new one). The server stops after **10 minutes without a cutout** to give the video memory back (the model
+  holds about 1 GB of the card). No server (tool missing, no `ready` line within 60 s, `WB_IMGPROC_SERVE=0`):
+  the old one process per request, and the server is not tried again for 5 minutes. Only cutout uses it;
+  segment and edges stay one-shot `opencv-imgproc`.
 - A cutout replaces the photo step by two photo steps with the same matrix: the `rest` image (original with
   the hole, optionally inpainted) underneath and each `cut` image on top at its `offset`; several subjects
   give several cut steps. The server registers both as **derived uploads** (same owner and expiry,
