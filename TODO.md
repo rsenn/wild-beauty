@@ -16,8 +16,8 @@ docs/PLAN.md, `D` = docs/DESIGN.md.
 
 - [ ] **Cutout quality (fast / normal / accurate)**: server side is in (`ort-imgproc` from qjs-ort, `~/Sources/qjs-ort/tools/ort-imgproc.js`, installed as `/usr/local/bin/ort-imgproc`, the default tool of the cutout route only;
       `POST /api/cutout {photo, quality}`: fast = u2netp, normal = RMBG-1.4, accurate = RMBG-2.0 with fallback to 1.4).
-      Open: the picker in the cutout dialog (remember the last choice), RMBG-2.0 weights (gated on Hugging Face, needs
-      a token; its output handling is untested), deploy of qjs-ort next to the opencv tool, `--matte` of opencv-imgproc
+      Open: the picker in the cutout dialog (remember the last choice), RMBG-2.0 is installed and works (2026-12-16: weights in `~/Sources/qjs-ort/models/briaai--RMBG-2.0`, linked into
+      `~/.local/share/wild-beauty/models`; `accurate` takes 35-50 s for a 480x640 photo on the CPU, so the picker must say so; CC BY-NC), deploy of qjs-ort next to the opencv tool, `--matte` of opencv-imgproc
       installed (`/usr/local/bin/opencv-imgproc` is the old one), licence check (RMBG is non-commercial: decide before shipping).
 - [done 2026-11-06, owner confirmed in the browser] Clip tool cut mode crosses the opaque outline of a cut-out photo, not its bounding box (docs/EDITOR.md S2.3; `outlinesFromAlpha`/`visibleOutlines` in cutout/alpha.js, wired in NodeEditor `clipUp`).
 

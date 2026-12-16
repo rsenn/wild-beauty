@@ -36,6 +36,8 @@ export const imgprocEnv = () => ({
   ...(process.env.WB_MODELS_DIR && { WB_MODELS_DIR: process.env.WB_MODELS_DIR }),
   // the opencv-imgproc that ort-imgproc calls for refine and outlines
   ...(process.env.WB_OPENCV_IMGPROC && { WB_OPENCV_IMGPROC: process.env.WB_OPENCV_IMGPROC }),
+  // ort-imgproc: the model behind each quality (WB_QUALITY_FAST|NORMAL|ACCURATE) and cpu or cuda (WB_ORT_PROVIDER)
+  ...Object.fromEntries(['WB_QUALITY_FAST', 'WB_QUALITY_NORMAL', 'WB_QUALITY_ACCURATE', 'WB_ORT_PROVIDER'].filter((k) => process.env[k]).map((k) => [k, process.env[k]])),
 });
 
 export const HASH = /^[0-9a-f]{64}$/;
