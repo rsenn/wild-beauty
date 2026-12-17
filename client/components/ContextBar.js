@@ -5,6 +5,7 @@ import { FONT_IDS } from '../editor/core/text.js';
 import { bendCurve, bendOf } from '../editor/geometry/curve.js';
 import { DEFAULT_EDGE, EDGE_STYLES } from '../editor/view/edge.js';
 import { Popover } from './Popover.js';
+import { QUALITIES } from '../editor/tools/cutout/quality.js';
 
 // The context bar under the stage (docs/EDITOR.md S2.2): the controls of what is
 // selected, nothing else. `dispatch(command)` is the editor's one way to
@@ -18,7 +19,7 @@ const Color = ({ t, label, value, onInput, dropper }) => html`<span class="wb-ed
   ${dropper && html`<button type="button" class="wb-editor-chip wb-editor-dropper" title=${t('editor.dropper')} aria-label=${t('editor.dropper')} onClick=${() => dropper(onInput)}><span class="wb-editor-tool-icon" aria-hidden="true"></span></button>`}
 </span>`;
 
-export const ContextBar = ({ t, kind, step, vertex, onVertex, onAlcove, clipped, photo, onNudge, onDuplicate, onCopy, onCut, onPaste, onDropper, onCutout, onCancelJob, pal, used, cutting, onText, onEditText, dispatch }) => {
+export const ContextBar = ({ t, kind, step, vertex, onVertex, onAlcove, clipped, photo, onNudge, onDuplicate, onCopy, onCut, onPaste, onDropper, onCutout, cutQuality, onCutQuality, onCancelJob, pal, used, cutting, onText, onEditText, dispatch }) => {
   if(!step) return html`<div class="wb-editor-context wb-editor-context-bar"><p>${t('editor.context.empty')}</p>${onPaste && html`<${Button} onClick=${onPaste}>${t('editor.paste')}<//>`}</div>`;
 
   const id = step.id;
@@ -53,6 +54,7 @@ export const ContextBar = ({ t, kind, step, vertex, onVertex, onAlcove, clipped,
         ${step.edge && html`<label class="wb-editor-field">${t('editor.edge.amount')} <input type="range" min="0" max="1" step="0.01" value=${step.edge.amount} onInput=${e => dispatch({ type: 'setEdge', id, edge: { ...step.edge, amount: Number(e.target.value) } })} /></label>
         <${Button} onClick=${() => dispatch({ type: 'setEdge', id, edge: { ...step.edge, seed: Math.floor(Math.random() * 1e6) } })}>${t('editor.edge.reroll')}<//>`}
       <//>
+      ${onCutout && !cutting && html`<span role="group" aria-label=${t('editor.cutout.quality')}>${QUALITIES.map(q => html`<${Button} pressed=${cutQuality === q} onClick=${() => onCutQuality(q)}>${t('editor.cutout.' + q)}<//>`)}</span>`}
       ${onCutout && (cutting ? html`<${Button} onClick=${onCancelJob}>${t('editor.cutout.cancel')}<//>` : html`<${Button} onClick=${onCutout}>${t('editor.cutout')}<//>`)}
       ${step.orig && html`<${Button} onClick=${() => dispatch({ type: 'replacePhoto', id, hash: step.orig })}>${t('editor.cutout.restore')}<//>`}
     `;

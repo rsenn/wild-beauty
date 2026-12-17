@@ -46,6 +46,7 @@ import { handlePoints, hitHandle, nudge, rotateDrag, scaleDrag } from '../editor
 import { outlinesToStage, photoPolygon } from '../editor/tools/clip/clipping.js';
 import { oneEuroPoint, resample, strokePath, strokeWidths } from '../editor/geometry/pen.js';
 import { blocked } from '../editor/tools/cutout/job.js';
+import { readQuality, serverQuality, writeQuality } from '../editor/tools/cutout/quality.js';
 import { photoSteps as allPhotoSteps, renderNode, renderPhoto, slideOf, slideView } from '../editor/view/render.js';
 import { clipPolygonsOf, crossedOutline, cutOutlines, insertOnEdge, nearestVertex, outlineCount } from '../editor/tools/clip/multiclip.js';
 import { orderFor, shortcutFor, transformFor } from '../editor/input/shortcuts.js';
@@ -388,6 +389,7 @@ export const NodeEditor = ({ onClose, target = 'new', viewHref = null, quickBar 
   const cdrag = useRef(null); // a clip vertex being dragged: { id, polys, poly, vertex }
   const [typing, setTyping] = useState(null); // id of the text box being typed in
   const [busyAt, setBusyAt] = useState(null); // { x, y, percent } where the server is working, in stage units
+  const [cutQuality, setCutQuality] = useState(() => readQuality());
   const [cutting, setCutting] = useState(null); // id of the photo whose background is being removed
   const [refining, setRefining] = useState([]); // ids of photos cut out at once whose exact cut is still being made (docs/WAND.md A7)
   const refineJobs = useRef(new Map()); // photo id -> { controller, job }
@@ -471,7 +473,7 @@ export const NodeEditor = ({ onClose, target = 'new', viewHref = null, quickBar 
   const tr = (key, params) => latestT.current(key, params);
   const readOnly = lockState.state === 'locked' || lockState.state === 'lost'; // someone else holds the node
 
-  latest.current = { loupePref, small, aid: roomAid && kind === 'gallery', cursor, candidate, readOnly, tool, shape, vsel, vsels, editStep, snap: hist.present, doc, slideInfo, cutting, refining, page, pageId, count, k, shown, scrubbed, previewing, photos, selected: selectedStep?.id ?? null, scale, dirty, found, color, size, typing, dropFor: null, startDropper: null, group, groupBox, auto, addMode };
+  latest.current = { loupePref, small, aid: roomAid && kind === 'gallery', cursor, candidate, readOnly, tool, shape, vsel, vsels, editStep, snap: hist.present, doc, slideInfo, cutting, cutQuality, refining, page, pageId, count, k, shown, scrubbed, previewing, photos, selected: selectedStep?.id ?? null, scale, dirty, found, color, size, typing, dropFor: null, startDropper: null, group, groupBox, auto, addMode };
 
   const uiRef = useRef();
 
@@ -2274,7 +2276,7 @@ export const NodeEditor = ({ onClose, target = 'new', viewHref = null, quickBar 
     let made = false;
 
     try {
-      const res = await fetch('/api/cutout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ photo: step.photo }), signal });
+      const res = await fetch('/api/cutout', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ photo: step.photo, quality: serverQuality(latest.current.cutQuality) }), signal });
 
       if(!res.ok) throw new Error('cutout');
 
@@ -3600,7 +3602,7 @@ export const NodeEditor = ({ onClose, target = 'new', viewHref = null, quickBar 
           </div>`
         : group.length
         ? html`<${MultiBar} t=${t} kind=${kind} limited=${scrubbed} steps=${groupAt.map(f => f.step)} onNudge=${nudgeGroup} onOrder=${orderGroup} onAlign=${alignGroup} onText=${changeTextGroup} onDuplicate=${duplicateGroup} onCopy=${() => copySelected(false)} onCut=${() => copySelected(true)} onPaste=${pasteClipboard} onDelete=${removeGroup} onDropper=${startDropper} pal=${pal} used=${usedNow} dispatch=${dispatch} />`
-        : html`<${ContextBar} t=${t} kind=${kind} step=${editStep} vertex=${vertexInfo} onVertex=${editVertex} onAlcove=${makeAlcove} clipped=${editStep?.clip !== undefined} photo=${editStep && photos[editStep.photo]} onNudge=${nudgeSelection} onDuplicate=${duplicateSelection} onCopy=${() => copySelected(false)} onCut=${() => copySelected(true)} onPaste=${pasteClipboard} onDropper=${startDropper} pal=${pal} used=${usedNow} onCutout=${removeBackground} onCancelJob=${cancelJob} cutting=${cutting !== null} onText=${patch => changeText(patch)} onEditText=${() => editStep?.op === 'text' && setTyping(editStep.id)} dispatch=${command => (command.type === 'removeStep' ? remove(command.id) : dispatch(command))} />`}
+        : html`<${ContextBar} t=${t} kind=${kind} step=${editStep} vertex=${vertexInfo} onVertex=${editVertex} onAlcove=${makeAlcove} clipped=${editStep?.clip !== undefined} photo=${editStep && photos[editStep.photo]} onNudge=${nudgeSelection} onDuplicate=${duplicateSelection} onCopy=${() => copySelected(false)} onCut=${() => copySelected(true)} onPaste=${pasteClipboard} onDropper=${startDropper} pal=${pal} used=${usedNow} onCutout=${removeBackground} cutQuality=${cutQuality} onCutQuality=${quality => { setCutQuality(quality); writeQuality(quality); }} onCancelJob=${cancelJob} cutting=${cutting !== null} onText=${patch => changeText(patch)} onEditText=${() => editStep?.op === 'text' && setTyping(editStep.id)} dispatch=${command => (command.type === 'removeStep' ? remove(command.id) : dispatch(command))} />`}
       <${PlaceChip} t=${t} doc=${doc} photos=${photos} nodeId=${nodeId} />
       ${paletteTargets && html`<${Palette} t=${t} pal=${pal} used=${usedNow} dropper=${startDropper} target=${paletteTarget} targets=${paletteTargets} onTarget=${setAim} current=${paletteCurrent} onPick=${pick} />`}
       </div>

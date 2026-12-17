@@ -14,10 +14,8 @@ docs/PLAN.md, `D` = docs/DESIGN.md.
 
 ## Open threads (2026-10-29, updated 2026-11-05)
 
-- [ ] **Cutout quality (fast / normal / accurate)**: server side is in (`ort-imgproc` from qjs-ort, `~/Sources/qjs-ort/tools/ort-imgproc.js`, installed as `/usr/local/bin/ort-imgproc`, the default tool of the cutout route only;
-      `POST /api/cutout {photo, quality}`: fast = u2netp, normal = RMBG-1.4, accurate = RMBG-2.0 with fallback to 1.4).
-      Open: the picker in the cutout dialog (remember the last choice), RMBG-2.0 was dropped (2026-12-16: 25-50 s; normal and accurate both run RMBG-1.4 now, so the picker may shrink to fast / good; the 2.0 weights in `~/Sources/qjs-ort/models/briaai--RMBG-2.0` can go, ask the user), deploy of qjs-ort next to the opencv tool, `--matte` of opencv-imgproc
-      installed (`/usr/local/bin/opencv-imgproc` is the old one), licence check (RMBG is non-commercial: decide before shipping).
+- [ ] **Cutout quality (fast / good)**: server side and picker are in (2026-12-16): `ort-imgproc` from qjs-ort is the default tool of the cutout route only, warm `serve` process with a 10 minute idle stop; `POST /api/cutout {photo, quality}` fast = u2netp, normal = RMBG-1.4 (default); the context bar has Fast / Good buttons, the choice is kept in localStorage (docs/EDITOR.md, server cutout). RMBG-2.0 was dropped (25-50 s); its weights in `~/Sources/qjs-ort/models/briaai--RMBG-2.0` can go, ask the user.
+      Open: check the picker in the browser (not seen yet), deploy of qjs-ort next to the opencv tool, `--matte` of opencv-imgproc installed (`/usr/local/bin/opencv-imgproc` is the old one), licence check (RMBG-1.4 is non-commercial: decide before shipping).
 - [done 2026-11-06, owner confirmed in the browser] Clip tool cut mode crosses the opaque outline of a cut-out photo, not its bounding box (docs/EDITOR.md S2.3; `outlinesFromAlpha`/`visibleOutlines` in cutout/alpha.js, wired in NodeEditor `clipUp`).
 
 Work that was started, offered or decided but not finished, so a detour does not lose it.

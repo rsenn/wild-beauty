@@ -596,7 +596,11 @@ holes, each now has a button path next to the gesture):
 - **Quality (decided 2026-12-16)**: `POST /api/cutout` takes `quality` fast, normal or accurate; the default
   is **normal** (RMBG-1.4, about 4.5 s for 480x640 on the CPU, 3.4 s on the GPU). RMBG-2.0 was tried and
   dropped (25-50 s, too slow for an interactive editor; the user decided on RMBG-1.4 only): `ort-imgproc`
-  runs RMBG-1.4 for normal and accurate, u2netp for fast, which finds no subject in some photos (E_METHOD). A bad value counts as no value. `opencv-imgproc` ignores the option. Open: the picker.
+  runs RMBG-1.4 for normal and accurate, u2netp for fast, which finds no subject in some photos (E_METHOD). A bad value counts as no value. `opencv-imgproc` ignores the option.
+- **Picker (decided 2026-12-16)**: since normal and accurate run the same model, the context bar shows two
+  buttons beside Remove background, **Fast** (u2netp, quick, may find no subject) and **Good** (RMBG-1.4, the
+  default). The choice is remembered in localStorage (`wb-cutout-quality`, `fast` or `good`; anything else
+  or no storage = good). The client sends `fast` or `normal`; the server still takes all three values.
 - **Warm server (decided 2026-12-16)**: a cold `ort-imgproc` process costs about 5 s (CUDA start, model load), a
   warm request 0.6 s. The cutout route therefore keeps one `ort-imgproc serve --preload normal` running
   (`server/media/imgproc-server.js`): one JSON line `{id, args}` per request on its stdin, reply lines with the
