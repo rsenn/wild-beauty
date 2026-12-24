@@ -16,7 +16,6 @@ docs/PLAN.md, `D` = docs/DESIGN.md.
 
 - [ ] **Cutout quality (fast / good)**: server side and picker are in (2026-12-16): `ort-imgproc` from qjs-ort is the default tool of the cutout route only, warm `serve` process with a 10 minute idle stop; `POST /api/cutout {photo, quality}` fast = u2netp, normal = RMBG-1.4 (default); the context bar has Fast / Good buttons, the choice is kept in localStorage (docs/EDITOR.md, server cutout). RMBG-2.0 was dropped (25-50 s); its weights in `~/Sources/qjs-ort/models/briaai--RMBG-2.0` can go, ask the user.
       Open: check the picker in the browser (not seen yet), deploy of qjs-ort next to the opencv tool, `--matte` of opencv-imgproc installed (`/usr/local/bin/opencv-imgproc` is the old one), licence check (RMBG-1.4 is non-commercial: decide before shipping).
-- [done 2026-11-06, owner confirmed in the browser] Clip tool cut mode crosses the opaque outline of a cut-out photo, not its bounding box (docs/EDITOR.md S2.3; `outlinesFromAlpha`/`visibleOutlines` in cutout/alpha.js, wired in NodeEditor `clipUp`).
 
 Work that was started, offered or decided but not finished, so a detour does not lose it.
 
@@ -48,7 +47,6 @@ Work that was started, offered or decided but not finished, so a detour does not
 - [ ] **A test fails now and then** (seen twice on 2026-11-06 in a full `bun test`, green on the next run): find it by running the suite in a loop and note the name here.
 - [ ] **Standalone node editor and graph editor, offline and independent of the server** (asked 2026-11-13, PLAN WRITTEN, nothing built, nothing started; replaces and widens the entry below): the plan, tasks SA1-SA16 in four phases (backend seam, local IndexedDB backend, offline start with a real service worker, export/import and push) and six open questions for the owner are in `docs/STANDALONE.md`. First step when picked up: SA1/SA2, move every `/api` call of the two editors behind one `backend` port with the existing http adapter, behaviour unchanged. Postponed: server-only tools in the browser (wand, cutout, lasso edges, places), single-file build, pull and merge.
 - [ ] **Offline-capable PWA with the node editor** (idea of the owner 2026-11-06, not started, nothing decided): make collages without a network, the work kept in the browser and saved to the server when a connection is there; tools that need the server (the wand, background removal, the place lookup) are the exception. To decide: what is cached (the app files, the editor), where the unsaved nodes and uploads wait (IndexedDB), how a save with a changed `rev` is merged (`docs/EDITOR.md` S4), the install prompt. Related and smaller, **done 2026-11-06**: tracking installs of the PWA (`pwa` usage events and `standalone` on the session event, `client/events.js`, `tools/events-report.js`); a browser test on a real install (Chrome desktop, Android, iOS home screen) is still open.
-- [x] **Basic SEO** (asked 2026-11-06, built the same day, `docs/SEO.md`): privacy first, a node is findable only by the default rule (a public collage) or the owner's setting (`tools/findable.js`); robots.txt, sitemap.xml, description, canonical, hreflang, Open Graph, no photo in image search. Still open: a button for the findable setting in the node editor or the batch editor; JSON-LD; Search Console (set `WB_SITE_VERIFICATION`, set `WB_PUBLIC_URL` to the public address in the runit service so canonical links never use a guessed host); look at the Telegram and WhatsApp previews of a new link.
 - [ ] **Guggenheim-style 3D gallery: atrium with a helix ramp** (asked 2026-11-06, POSTPONED by the owner, nothing built): idea and open points in `docs/GALLERY.md` ("Guggenheim atrium", in the list of later decisions). Start from the existing wall generation of the 3D gallery (`client/gallery/`), when the photo book and the open browser checks are done.
 - [ ] **Detour trail of 2026-11-06** (written down when the owner asked what had been interrupted). The session began with the **NodeEditor split / shared UI** question (thread below, still DECIDING, nothing built) and went, one detour from the other: nav redesign (done) -> save freeze fix E64b (done) -> in-place notes in the carousel `docs/GALLERY.md` S5c (built) -> photo book design -> Garden Route journey photos ingested, nodes 64 (outbound, first) and 65 (return, last) are still **hidden: publish them**; 64 removed photos re-added as `off` -> server leaves `off` photos out for non-writers `docs/BATCH.md` S5 (done) -> photo book v1 `docs/ALBUM.md` S4c (built, real print not checked) -> placeholder notes `docs/BATCH.md` S6a2 (built and seen in the browser). **Browser checks done 2026-11-06 on the live site:** carousel note field with the Place/Date/Time buttons (values as captions, insert at the cursor, Escape discards), batch popover with the same buttons, Find placeholder notes (0 found, then 1 after a local edit, Revert clean), nav in en/fr/es, phone width (iframe of 390 px: icon-only nav, note field under the picture), visitor view by request (not the owner, no `rev`, notes visible, hidden nodes 64/65 and `off` photos absent, PATCH answers 401). **Interrupted and still open:** decide the NodeEditor split and which parts the batch editor shares (candidates decided one by one); not built from S5c: node properties popover, day report per node, the 1 MiB budget message while typing, phone / visitor / 423 checks; browser checks that need real edits (the save fix on a real node, the editor's tools after the regroup, the lock 423 in a second session); the print of the book in Firefox and Brave (margins, long notes, strings in de/fr/es); `exports.ttxt` in the root is untracked and not mine to judge.
 
@@ -56,8 +54,6 @@ Work that was started, offered or decided but not finished, so a detour does not
   Done 2026-11-05: the gallery is node 63 (trip nodes 55-62, hidden), all 942 photos with exact positions. Private photos: NudeNet 320n (huggingface deepghs/nudenet_onnx, through qjs-opencv dnn) found 64 files with exposed body parts in the 1247; they were taken out of every node and out of the app (rows, baked files, uploads), nodes 42-51 and 55-62 saved through `saveUpdate`. Their original paths and scores are in `/mnt/data/wild-beauty/removed-2026-11-05.lst` / `.tsv` (outside git, for `tools/ingest.js --list` to bring any back); a database copy from before is `/mnt/data/wild-beauty/wb.before-takeout-2026-11-05.sqlite3` (it still holds their rows, delete it when sure). Open: the detector is under-confident at 320 px, so some nudes may have scored below 0.1 (not reviewed by eye); the scan script is a scratch file, not yet a tool.
 - [ ] **Batch editor in the graph view** (asked 2026-11-05, IN PROGRESS, a detour from the Garden Route task above, which is otherwise done): spec in `docs/BATCH.md`. Order: (1) spec (done); (2, done) `off` flag on photo steps in `model.js`, honoured by `render.js` photoSteps / renderNode, `firstPhotoStep`, gallery items; (3, done) `client/editor/core/batch.js` + `tests/editor/batch.test.js`; (4, written, not yet checked in a browser) `client/components/BatchEditor.js` (table, photo view, save), chip in `GraphPage.js`, `?edit=1` in `NodePage.js`, locale strings x4, CSS; (5) `docs/DEVELOPER.md`, browser check. (6) descriptions, `docs/BATCH.md` S6a, in this order: `desc` on photo steps + `setDesc` + gallery caption; `meta.taken` at upload/ingest + backfill with `tools/ingest.js --positions-only`; `tools/gazetteer.js` + `server/api/geoname.js`; `POST /api/photos/describe`; the description bar in the photo view. Done 2026-11-05 (6): all of it except the browser check and the backfill of `meta.taken` for the existing photos (`bun tools/ingest.js --positions-only /mnt/data/Pictures/Garden-Route/*.jpg`, slow: runs exiftool twice per file; the 305 flower photos live in other folders). Thumbnails fixed 2026-11-05 (`.small.jpg`, the `.thumb.jpg` only exists for node tiles). (7, asked 2026-11-05) manual node order: up/down per table row, op `order` on the parent's `child` sorts, `child` cycle refusal in the `link` op (`docs/GRAPH.md` S1.2, `docs/BATCH.md` S2a). Postponed: `loop: true` gallery option (wrap-around in the viewer, `docs/GALLERY.md` still to say so), dimming disabled photos in the node editor, dropping onto nodes outside the selection, showing `desc` in the node editor.
 - [ ] **Shared editor UI, NodeEditor split strategy, batch editor from use cases** (asked 2026-11-05, DECIDING, nothing built; a detour from the batch editor's browser check, which stays open above). Agreed so far: (a) the batch editor grows from use cases, each feature decided singly by the gate in `docs/BATCH.md` S9 (real need, easy, obvious, convenient, light); the candidates (S9b) and draft use cases (S10) are written down, none is agreed; (b) pieces both editors need are shared components with plain props: `AnnotatePopover` (also gives the node editor `desc` and a `setDesc` command) and `PropertiesPanel` (S9a). Proposed, to decide: do these two before the NodeEditor split, then split with one thin composed hook `useNodeEditor(host)` (wiring only, logic stays in the feature hooks) plus a separate `NodeEditorView`, and let `BatchEditor` reuse `useNodeStore`. Next: the owner confirms or rewrites the use cases (S10); then pick the first candidates. (c, first slice BUILT 2026-11-06, see `docs/GALLERY.md` S5c for what is done and not done; use case U9 from the owner: documenting the Garden Route trip photo by photo in the carousel) a third consumer of the same two components: in-place caption editing beside the picture on the owner's node view, spec `docs/GALLERY.md` S5c (decided 2026-11-05: the column always to the right, notes of up to 5000 plain-text characters with paragraphs, a short form for alt/captions/tooltips; open: `PATCH /api/nodes/:id/captions` or the whole `PUT`, captions in the masonry view, the document's 1 MiB budget shown while typing), later the node properties in a popover; the full save no longer renders for grid and slides nodes (E64b), but a caption-only route would still spare a server tile render per caption. Postponed: all of the S9b candidates, the NodeEditor split steps 1-6 below (reorder them after this is decided), the open questions whether the batch Properties panel may touch bg, and whether annotating in the node editor needs a key.
-- [x] **Save of a big node took tens of seconds and froze the page** (found and fixed 2026-11-05, `docs/EDITOR.md` E64b; found from the usage log `data/events/2026-11-05.jsonl`, session `82bdb60e`, and the runit log, reproduced on a sandbox server). Symptom: after Save and Close the "unsaved changes" dialog appeared and "Edit" of another saved node did not react. Cause: `save()` drew the tile and the large render of the whole node before it sent the `PUT` (17.9 s and two freezes of 8.6 s for a grid of 127 photos of 3 MP, the real nodes 60 and 61 never reached the server). Fix as decided by the owner: a free node's tile and large render stay in the browser (pixel exact), a grid or slides node is drawn by the server (the `PUT` goes out at once, 253 ms in the test; server tile 1.2 s, checked by eye), the large render of a free node runs after the save, Close and "Edit" wait for a running save (`store.js` `setSaving`, `idle`; `NewPage.js`; `closeAfterSave` in `NodeEditor.js`). Tests: `tests/editor/store.test.js`. Open: a free node of 40 big photos still takes 2.9 s to the `PUT` with a 2.5 s freeze (and another after the save for the large render), a progress state "Saving...", drawing in slices or in a worker, an `/api/nodes` check that a grid node's tile exists; no browser check on the real nodes 60 and 61 yet.
-  Also done in this detour: `popfit.js` no longer throws when its panel is already out of the page (seen in the log as `popfit.js:18`, three times at 23:10, the new nav menus).
 - [ ] **Photo book: print a node or gallery like a real photo album** (asked 2026-11-05, decided 2026-11-05: A4, single pages, browser print only, the whole gallery as chapters, plain white page with captions, every visitor of a public node can print; page: A4 portrait (decided 2026-11-06), white, no borders, the note below the photo (right of a tall one when short), several photos per page where possible (`docs/ALBUM.md` S4b; the chapter name only on the chapter's title page, never on every page; type like a Word document: sans-serif, proportional, bold larger titles, body 11 pt: decided 2026-11-06); use case 2 (the Garden Route as a book for the owner's son, only the annotated photos: the option "Only pictures with a note", `docs/ALBUM.md` S0a, proposed); version 1 built 2026-11-06, see `docs/ALBUM.md` S4c: page `/:lang/node/:id/book`, packing, print CSS; the **server PDF** is built 2026-11-06 (`docs/ALBUM.md` S4d, S4e: LuaLaTeX, login only, no headless Chrome; open: a picture limit per book, a wider inner margin for binding, a look at the whole 1,034-picture book and at a 100-page run for time and memory), check a real print/PDF in Firefox and Brave, margins, long notes across pages, strings checked by the owner, chapter printing); placeholder notes built 2026-11-06 (`docs/BATCH.md` S6a2: `{time}`, Place/Date/Time buttons with the values as captions, Generate keeps notes, Find placeholder notes): not yet checked in a browser (carousel and batch popover buttons, find button), and the Garden Route journey nodes 64 and 65 are still hidden (publish them): spec and the still open points (orientation, page templates, chapter title page, one document or per chapter) in `docs/ALBUM.md`; baked photos are at most 2048 px, about 17 cm at 300 dpi. Name: "photo book", because the masonry view is already the "Album" button.
 - [ ] **User profile** (asked 2026-11-05, IN PROGRESS, another detour from the batch editor, whose items 1-7 are done and only wait for a browser check): spec `docs/PROFILE.md`. Done 2026-11-05: (1), (2), (3) and the page (client/components/ProfilePage.js); (4) done too (description pattern in Generate, `Titles from pattern` in the table view); open: the browser check of the profile, the menu link, the batch editor's tile buttons and the avatar round trip. Order: (1) migration 10 + `viewerOf` fields + `GET/PUT /api/profile` + `POST /api/profile/avatar` + tests; (2) `/:lang/profile` page and the "User profile" link in the nav; (3) `client/editor/core/pattern.js` (`fillPattern`) + tests; (4) batch editor: description pattern in Generate, "Titles from pattern" in the table view (`docs/BATCH.md` S6b); (5) `docs/DEVELOPER.md`, browser check. Postponed: title button in the node editor, password change, e-mail change, `user-profiles` list, attribution on the node page.
 - [ ] **/tree for visitors** (asked 2026-11-05, IN PROGRESS): `docs/GRAPH.md` S2.8. Done 2026-11-05 (1) to (5) except the browser check. Order: (1) spec (done); (2) guard: graph ops on community nodes need an admin (+ test); (3) `client/graph/collapse.js` (pure, tested) + visitor mode in `GraphPage.js` (collapsed roots, `+n` badge, tap to expand, read-only, no drag, no recording box); (4) Edit button, toolbar tidied with a More popover; (5) calm edge styling, locale strings, `docs/DEVELOPER.md`, browser check. Postponed: the spine-and-branch navigation view (S2.7), windowed fetch.
@@ -66,13 +62,20 @@ Work that was started, offered or decided but not finished, so a detour does not
 Detail lives in `docs/EDITOR.md` (E-numbers) and `docs/UX-REQUIREMENTS.md`. Update this list when one closes.
 State 2026-11-01: everything below is committed (the 2026-10-31 work in `3552fad`, `4aba6bf`, `ef0983b`, `4960fd4`, `c334a91`, `1cf6919`); the branch `claude/pensive-lovelace-omjgl4` holds the magnetic lasso and the assessment (`docs/ASSESSMENT.md`) on top of `master`. The camera / place work (E137, E139) is done in another session and not listed here.
 
+### Left over from finished items (2026-12-24 cleanup)
+
+- [ ] Basic SEO: a button for the findable setting in the node and batch editors; JSON-LD; Search Console
+      (`WB_SITE_VERIFICATION`, `WB_PUBLIC_URL`).
+- [ ] Big-node save: a free node of 40 big photos still takes 2.9 s to the `PUT` with a 2.5 s freeze; show a progress state.
+- [ ] Node locks: `canBreak` in `server` `locks.js` returns true for everybody; only the owner should break a lock.
+- [ ] Graph: `docs/GRAPH.md` S5 is open (edge kinds confirmation, who may link where, collaboration).
+- [ ] 3D gallery host: resize the stage canvas while fullscreen on a phone; a per-node `scene` plan instead of the auto plan.
+- [ ] Browser checks: moving a selected group by drag in the tree view; magnetic lasso (also touch and drawing a hole).
+
 ### Editor regroup and NodeEditor split (2026-11-04)
 
 `client/editor/` was a flat directory of 56 files; it is now grouped (`client/editor/README.md`, map in `tools/editor-moves.map`, done with `qjs-modules/utilities/move-modules.js`). Tests pass (1016), the dev server serves the new paths. The split of `components/NodeEditor.js` (3282 lines) is planned but postponed.
-- [x] Regroup `client/editor/` into `core/ geometry/ input/ tools/<tool>/ io/ view/ overlay/ hooks/` with a README per folder; `docs/EDITOR.md` S7 file list updated.
-- [ ] **Commit the regroup** (not committed yet): the staged moves, the rewritten imports and mentions, `tools/editor-moves.map`, the folder READMEs, `docs/EDITOR.md`. One commit, no logic changes.
 - [ ] **Browser check of the editor** after the move (only served and unit-tested so far): open the editor, try the select, wand, lasso, clip, shape and text tools, save and reload.
-- [x] **Rename the four basename clashes** (done 2026-11-04, `tools/editor-renames.map`, tests green, dev server restarted): `core/scene.js` -> `galleryScene.js`, `view/palette.js` -> `swatches.js`, `io/places.js` -> `placeSuggestions.js`, `input/tools.js` -> `toolTable.js`.
 - [ ] **Decide** whether to also rename `tools/wand/wand.js` -> `wandMaps.js` and `tools/lasso/lasso.js` -> `lassoWire.js` (a folder-then-same-name stutter, no clash today).
 - [ ] **Duplicate test names**: `tests/hit.test.js` and `tests/editor/hit.test.js`, likewise `places` and `tools`; merge or rename.
 - [ ] **Group `client/components/`** (about 45 flat files) with the same mover tool, after the split.
@@ -103,9 +106,6 @@ State 2026-11-01: everything below is committed (the 2026-10-31 work in `3552fad
       (SAM ViT-H stays on onnxruntime-gpu: ViT ops and 2.4 GB external data are doubtful in dnn, and 8 GB is tight); (3) run
       `opencv_test_dnn` and `opencv_test_cudacodec` after the build; (4) `WAND.md` B9 says "rebuilding OpenCV with CUDA rejected":
       update it with the outcome.
-- [x] **Garden Route flowers gallery** (2026-11-05, done): gallery node 41 with 13 child nodes by place and day ("Plettenberg Bay, 25. April", "The Crags, 2. Mai", "Knysna, 21.-24. April", "Garden Route, 19.-30. April" for the 12 stragglers), 305 photos with a flower-detect score of 0.78 or more, imported with `tools/ingest.js` (`--groups`, `--into`), named from GeoNames cities1000 (nearest town of each 5 km cluster, scratchpad `clusters.json`, `groups.json`). The first set of 8 date nodes was replaced. DB backups in `/mnt/data/wild-beauty/` (`wb-before-garden-route-...`, `wb-before-place-nodes-...`). You published the nodes. Titles are German date style, one string: **open** a title as data rendered per language (place + date), and a gazetteer inside the app for places outside Switzerland (GeoNames cities1000 is CC BY 4.0, not wired in).
-- [x] **Exact photo positions** (2026-11-05, decided by you): `photos.meta.where` (6 decimals, private), from EXIF at ingest, from "Tag the photo with my location" (now exact, high accuracy) and from `tools/ingest.js --positions-only`; the 305 Garden Route photos are filled in. Clients still get only the rounded `pos`. The 207 photos of wild-flowers and wild-flowers 2 have none (no originals found). Documented in `docs/GRAPH.md` S1.5, `docs/EDITOR.md` E139, `docs/DEVELOPER.md`. **Open**: whether the owner should ever see or export the exact position, and what a public map view may show.
-- [x] **Tree view: move a selected group by dragging** (2026-11-05): `GraphPage.js` carries the group as it lies, drop on empty space keeps it there (pinned, Undo), drop on a node still links, Alt on release lines up. Not tried in a browser yet.
 - [ ] **Gallery presentations** (asked 2026-11-05): a gallery node shows as the 3D gallery today (`client/components/NodePage.js`, `GalleryView`). Add two more ways to show the same child items: carousel (the paged track of `NodeView`: snap, Previous / Next) and masonry ("album overview": all tiles at once, not bound to the square stage, the tiles themselves square). Open: where the choice lives (the owner's setting in the doc, a visitor switch in the node head, or both), see "Gallery presentations" in docs/GALLERY.md once written; also server rendering (the node page is rendered into the HTML), the four locales, tests, `docs/DEVELOPER.md`.
 - [ ] **Unify wild-flowers (11) and wild-flowers 2 (19), split by time, sort all galleries by capture time** (asked 2026-11-05, postponed): the 207 photos have no capture time (no EXIF in `data/photos`, `photos.meta` empty, `created_at` is upload time), and matching them against `/mnt/data/Pictures/Garden-Route` found no originals (best cosine 0.936, different flowers). The nodes 14 to 18 already carry date range titles from some earlier tool. Needs a source for the time (originals in `Unsorted/`, USB stick, recovered files, found by CLIP similarity, about 10000 photos, better on the GPU) and a rule for the split (equal chunks of about 40, month, season). `LIMITS.photos` is 40 per node.
 - [ ] **Map view of a collection** (asked 2026-11-05): where the photos were taken, with `pos` (rounded to about 1 km, kept in the sidecar, the exact GPS stays in the originals). swisstopo tiles cover Switzerland only, the 28 flower photos from the Garden Route need a world basemap (OSM). OpenLayers is vendored in `lib/`, `plot-cv/ol-map.js` is an OSM based example, not admin.ch.
@@ -114,13 +114,6 @@ State 2026-11-01: everything below is committed (the 2026-10-31 work in `3552fad
 ### Postponed (2026-10-31)
 - [ ] **E154b "Mark as texture" button in the gallery pane** (`components/GalleryPane.js`): list the node's picture photos there with a button that marks one as texture (the `setRole` command, as the ▦ button of the film-strip does), so assigning a texture does not need the Photos tab. Decided to postpone; the pane for now says to use ▦ in the Photos tab. Related open points of E154 (`docs/EDITOR.md`): the pane does not refresh the linked children after linking in the tree; walls split by compass direction are not rendered.
 
-### Done 2026-10-31 (committed since)
-- [x] Dev server under runit (`/var/service/wild-beauty`, log child; two steps for you: `chown log:log .../log/main`, `ln -s` into `/etc/service`), note in `CLAUDE.md`.
-- [x] Mail: Postfix `submission` (587) and `smtps` (465) enabled and restarted, router forwards seen, `ufw` allow rules added (ufw inactive). `docs/PLAN.md` S17.
-- [x] Login dialog with the old tumbling overlay (`LoginDialog.js`), Login tab; `POST /api/login` missing.
-- [x] Editor: scrolled into view (E148), texture toggle only in galleries (E149), text background toggle (E150), colours that fit the picture (E151), stable palette, dropper icon and outline, popover look (E152), box of a stroke turns with it (E153).
-- [x] **E147 multiple selection**: rectangle, Shift, Select several, Ctrl+A, Shift+PageDown, group box with handles, drag by member or box, Align, order, properties by type, clipboard, duplicate, delete, scrubbed groups, `batch` and `recordMoves` commands.
-
 ### Open from 2026-10-31
 - [ ] **E147 concerns (a) to (l) and its test list** (`docs/EDITOR.md`): phone check of the rectangle and the Select several button, the group bar is long, popover wrapping CSS never seen, big copies, a picture for a copied group, busy outlines, a "More" popover.
 - [ ] **E150 / E152 small ones**: open the text Background popover with the background on; a visible hint while the dropper is armed and a second click cancelling it; the colour wheel button with the swatch hairline; ingest palette of about 16 colours.
@@ -128,17 +121,6 @@ State 2026-11-01: everything below is committed (the 2026-10-31 work in `3552fad
 - [~] **Login and registration** (`docs/PLAN.md` S17): built - `POST /api/login`, `/api/register`, `/api/logout`, `GET /api/me` in `server/auth.js` (argon2id, session cookie, rate limits: 5 failures per client, 5 sign-ups an hour; `WB_REGISTRATION=closed` switches sign-up off). Registration is deliberately minimal: the mail address is kept but **not verified**, no activation mail. Open: decide whether a password reset or an activation link is wanted (both need mail sent: no sender in the code, `nodemailer` under Bun is the plan), then SPF, DKIM, DMARC and reverse DNS (unchecked), inbound port 25 (unchecked from outside), texts in four languages.
 - [ ] **Firewall**: `ufw` is inactive with allow rules for 25, 465, 587, 143, 993; enabling it needs rules for 22, 80, 443, 3001, the `anon` proxy and Docker first.
 - [ ] **Housekeeping**: `i18n: missing key "editor.keys.\"` (the keys help has no text for the backslash key, and does not list the new shortcuts Ctrl+A, Shift+PageDown / PageUp, Shift+click either: `KEYS` in `NodeEditor.js` and four locale files); the test browser tool's Escape made the title placeholder read "null" (no page code wrote it, check with a real keyboard).
-- [x] Commit this day's work (done: see the commits above).
-
-### Closed today (2026-10-29)
-- [x] E128 jobs (Cancel, `job.js blocked`, auto-cancel, leave confirm); E96 round trip tests; E97 right-to-left; fixed-height text box; SVG clipboard in and out; palette of a selected photo; E109 landscape dimming.
-- [x] Committed earlier: graph demo and group nodes, shared colour selector with dropper, node-size rules, raster spacing and columns, drawings and text in slides (E133), text padding (E134, confirmed on the live site), viewer flows (E135).
-- [x] Colour selector: opacity slider and hex field (text colour, outline, background); E87 and E95 closed.
-- [x] E130 curved text, slider version (see below).
-- [x] E82 server rasteriser, first version (see below).
-- [x] Clip tool: a background removal makes the subject outlines the photo's multi-outline clip (one photo, one outline each); a cut across a multi-outline clip splits the crossed outline (the others go to their side); that outline lights up while drawing; clip outlines are coloured by nesting depth; the select tool ghosts what a clip cuts away; an unclipped cutout is cut along its visible box.
-- [x] Tight selection: clicks go through transparent padding (alpha map), the box hugs the content, and each piece of a cut gets its own box once, at cut time.
-- [x] Usage recording works again (`fetch` with keepalive instead of `sendBeacon`, which privacy extensions drop); `tools/events-sessions.js` reports the heavy sessions, findings in the next section.
 
 ### Built, waiting for a device (tests pass, never seen on real hardware)
 - [ ] E124 loupe (`Stage.js`): shown only on `pointer: coarse` while a finger draws or drags in the pen, shape, clip, unclip and text tools; not on a phone yet. Not shown for the select tool's handle drags (needs a flag from the editor).
@@ -189,7 +171,7 @@ State 2026-11-01: everything below is committed (the 2026-10-31 work in `3552fad
 - [ ] Encoder ahead of the tap (wand tool entry, whole galleries in the background).
 - [ ] Flower gallery (200+ photos) as a real-world test set: one tap each, contact sheet, fixed for later changes.
 - [ ] **Complete the subject** (amodal completion, docs/WAND.md A8): keep the excluded masks, guess the hidden shape, the user refines that outline, then fill only it. Spec, prototype 2026-11-01.
-- [x] **Magnetic lasso** (2026-11-01, docs/WAND.md 0): the tool (L) in the wand's group. Built client-side instead of OpenCV `IntelligentScissors`: `client/editor/tools/lasso/lasso.js` (Sobel edge cost on a 640 px copy, click snapping, Dijkstra live wire in a bounded window, Douglas-Peucker), the outline is applied by `/api/segment` with `polygon` and `tools/polycut.py` (Pillow, even-odd, feathered), then the same fill / store path as the wand. **Not yet tried in a real browser**; to do: touch (no hover, so no live segment), drawing a hole (second outline), `region`-style hand-over to the wand.
+- [~] **Magnetic lasso** (2026-11-01, docs/WAND.md 0): the tool (L) in the wand's group. Built client-side instead of OpenCV `IntelligentScissors`: `client/editor/tools/lasso/lasso.js` (Sobel edge cost on a 640 px copy, click snapping, Dijkstra live wire in a bounded window, Douglas-Peucker), the outline is applied by `/api/segment` with `polygon` and `tools/polycut.py` (Pillow, even-odd, feathered), then the same fill / store path as the wand. **Not yet tried in a real browser**; to do: touch (no hover, so no live segment), drawing a hole (second outline), `region`-style hand-over to the wand.
   - [ ] **Better edges for the lasso (qjs-opencv `edgemap`, docs/WAND.md 0)**: CLAHE on the lightness, edge-aware smoothing, Sobel plus Canny fused into an 8-bit edge map per photo (cached), which the browser's live wire uses in place of its own JS Sobel (kept as the fallback while the map loads). Spec sent to the qjs-opencv session 2026-11-01.
   - [ ] **Deep edges are required, built second** (`edgemap --detector hed|dexined` through `dnn`, fused with Sobel / Canny): the first `edgemap` ships without a network, but the option, the models dir and the fusion are part of it and must work before the lasso counts as done. Needs the models (with checksums, as for MI-GAN and SAM), a licence check, and a measurement against the classical map on the flower gallery (docs/WAND.md, fur / foliage / clutter).
 - [ ] Box drag as first prompt, grow / shrink the hole, fill variants for large holes; small objects fail with `E_METHOD`; choosing which subject Remove background keeps; `sam` for the final pass.
@@ -216,7 +198,6 @@ State 2026-11-01: everything below is committed (the 2026-10-31 work in `3552fad
 - [ ] Graph: composite thumbnail for group nodes in the saved list (with E82), rename a group in the graph, add or remove members by drag, group of groups, owner checks on `/api/graph`.
 
 ### Housekeeping
-- [ ] Leftover test cut-outs in `uploads/` expire on their own (7 days).
 - [ ] Restart the dev server on port 3001 to see the latest work (the live site is this local server, deploying is a restart).
 
 ### Dropped on purpose
@@ -264,11 +245,6 @@ woff2/woff/ttf. Fonts are served from `/static/`.
 
 ## M0 - Reference material
 
-- [x] **0.1 Copy the historic screenshots** from `~/Desktop/wild-beauty/`
-      (5 JPEGs, 2022-08-25, phone) to `docs/screenshots/` with descriptive names:
-      `graph-mobile-zoomed`, `new-dropzone`, `ios-photo-picker`,
-      `new-upload-grid-selected`, `graph-mobile-overview`. Done when they are
-      committed and `docs/DESIGN.md` S7 links them.
 - [ ] **0.2 Record what the screenshots show** in `docs/DESIGN.md` S7 (task H1 uses
       it): drop zone is a **square-cornered ~4px black frame**, large black
       upload arrow icon (`action-upload.svg`), line "Drag and drop Images Here
@@ -282,54 +258,6 @@ woff2/woff/ttf. Fonts are served from `/static/`.
       pixel-font label, thin black edges**, node size shrinks with zoom. Known
       defect to not copy: tab labels are cut off on a 360 px phone ("Hom",
       "Sho", "Tre", "Log", "Lar").
-
-## M1 - Minimal HTTP server (`server.js`)
-
-- [x] **1.1 `server.js`**: `Bun.serve({ port: 3000, fetch })`. Routes: `GET /`
-      -> 302 `/en/new`; `GET /static/*` -> file from `static/` (reject `..`, set
-      content type by extension, 404 otherwise); everything else 404 text.
-      Done when: `bun server.js` and `curl -I localhost:3000/static/img/favicon.png`
-      returns 200 `image/png`. (Plain file at repo root as asked and it stays the entry;
-      modules go into `server/` as it grows, P S5.)
-- [x] **1.2 `.gitignore`** for `uploads/`, `data/`, `node_modules/`. Done when
-      `git status` ignores them after creating the dirs.
-
-## M2 - `/new` page, SSR, our design
-
-- [x] **2.1 Vendor Preact** (`vendor/`, served as `/vendor/`): `preact.js`, `hooks.js`, `htm.js`,
-      `preact-render-to-string.js`, bare `preact` import rewritten to relative,
-      pinned in `vendor/VERSIONS`, licences copied (D S9.2, S9.5). Script:
-      `tools/vendor.sh`. Done when `bun -e "import('./vendor/htm.js')"` works and
-      `vendor/VERSIONS` lists four packages.
-- [x] **2.2 SSR shell**: `server/ssr.js` `renderPage(vnode, {lang, title})` ->
-      `<!doctype html>` with head (charset, viewport, favicon, CSS links,
-      import map for `/vendor/*`), body, boot JSON. `GET /:lang/new` renders a
-      placeholder `<h1>`. Done when `curl localhost:3000/en/new` returns the page.
-- [x] **2.3 Token contract + default theme**: `static/css/layout.css` (no
-      colours) and `static/themes/kraft.css` defining the `--wb-*` tokens
-      (contract: P S16.3; a distilled draft of `kraft.css` is already written,
-      this task wires it to `layout.css` and checks it on a page): wallpaper image/colour (`tile-background.png` is the wallpaper of `kraft`), ink, accent (crimson
-      `~#9c2b3c`), accent-text, border width/colour, radius, frame width (the
-      drop-zone's 4px), font-ui, font-size, button/tab/node shapes, icon urls,
-      selection colour (blue), danger colour (red), shadow. Values from the
-      screenshots and D S7; only what `/new` needs now (full extraction is H1).
-      Document each token in a comment. Done when the page shows the paper
-      texture and changing `kraft.css` alone restyles it.
-- [x] **2.4 Fonts**: fix `static/fonts/stylesheet.css` so every `src` points at an
-      existing file (drop the dead `hinted-*` entries or the Jewel Hill/Manjari
-      faces); set the pixel/terminal face (Fixed) for UI chrome (D S7.3). Done when
-      the browser network tab shows no 404 for fonts.
-- [x] **2.5 Chrome** (colours via tokens only): header with logo (`logo-transparent.png`) and the crimson
-      tab strip (Home, Show, Tree, New active, Language) as `client/components/Nav.js`;
-      active tab glow and the one-line caption under it (D S7.2). Tabs for
-      unbuilt pages are plain links to `/`. Done when `/en/new` looks like the old
-      app's chrome on desktop and phone width (no truncated tab text).
-- [x] **2.6 Components dir + htm helper**: `client/components/`, one
-      `client/html.js` (`html = htm.bind(h)`) shared by server and browser. Nav from 2.5 moves
-      there. Done when the same file is imported by `ssr.js` and served at `/app/`.
-- [x] **2.7 Static route for modules**: `GET /app/*` and `GET /vendor/*` in
-      `server.js`; browser import map maps `preact`, `preact/hooks`, `htm`.
-      Done when a `<script type="module" src="/app/app.js">` runs in the browser.
 
 ## M2b - Theming mechanism
 
@@ -351,103 +279,8 @@ woff2/woff/ttf. Fonts are served from `/static/`.
       `style` attribute string for the wrapper. Unit tests with hostile
       values (`url(javascript:...)`, `expression()`, `}` / `;` injection).
 
-## M3 - i18n (de, fr, en)
-
-- [x] **3.1 `locales/{en,de,fr}.json`** with the keys used so far (tab labels,
-      page title, drop-zone text) and `meta.name`; `t(key, params)` with `en`
-      fallback and `Intl.PluralRules` plurals (P S11.7). Used by SSR and client
-      (same file). Done when `/de/new` and `/fr/new` show translated chrome.
-- [x] **3.2 Locale negotiation**: URL prefix, `wb-lang` cookie, `Accept-Language`,
-      `en`; `/` redirects accordingly. Language tab lists `locales/*.json`
-      (flags from `static/img/flag-*.svg`). Done when adding `locales/xx.json`
-      makes `xx` appear with no other edit. (Locales are read at start: restart after adding one.)
-- [x] **3.3 `tools/check-locales.js`**: fails when key sets differ. Done when
-      removing a key from `fr.json` makes it exit non-zero.
-
-## M4 - Upload drop zone (client only, no server yet)
-
-- [x] **4.1 `UploadArea` component** (SSR renders it empty, client adopts it),
-      laid out like the historic screenshot: framed square-cornered zone
-      (frame width/colour from tokens), big `action-upload.svg`, text "Drag and
-      drop Images Here to Upload", "Or", accent button "Select Images to Upload"
-      (all translated, M3), hidden `<input type=file multiple accept=image/*>`.
-      Done when dropped files are listed by name and size under the zone.
-- [x] **4.2 File cards**: square thumbnail (5 columns on phone width, more on
-      wide screens) with thin border, round remove button (red X, token
-      `--wb-danger`) and rotate button (blue, `icon-rotate.svg`) overlapping the
-      top-right, state (queued), selected state (thick `--wb-select` border and
-      shadow). Dragover highlight. Directories ignored for now. Done when 10
-      dropped photos show as 10 cards and selecting one gives the blue frame.
-- [x] **4.3 Extend preview (client-side)** (superseded: photos are always square crops, see 4.4 and `docs/EDITOR.md` E98-E101): `object-fit: contain` over a
-      neutral ground; toggle per card to `cover` (P S11.1). Colours come in M6.
-      Done when the toggle flips one card without touching the others.
-
-## M5 - Upload to server, with progress
-
-- [x] **5.1 `POST /api/uploads`**: raw body, filename in `X-Filename`; stream to
-      `uploads/.tmp/<rand>` while hashing (`Bun.CryptoHasher` sha256); enforce
-      `maxBytes`; magic-byte sniff (main: jpg/jpeg/png/heif/heic; also webp/gif/avif/tiff; images only,
-      anything else incl. video -> 415); rename to
-      `uploads/<hash>.<ext>`; dedupe; respond JSON `{hash, ext, name, size}`
-      (P S6.2 steps 1-3). Done when `curl --data-binary @a.jpg` creates the file.
-- [x] **5.1b HEIC/HEIF extraction** (`server/media/heif.js`, P S6.2 step 3b): for
-      `.heic`/`.heif` write `uploads/<hash>.display.jpg` (`.png` when alpha) with
-      `heif-convert -q 99` (+ `heif-info` for alpha and the primary id; no ImageMagick
-      fallback, same libheif); argv array, `--`,
-      timeout, primary image only; undecodable file -> upload rejected. Hash stays
-      that of the uploaded bytes. Done when an iPhone `.heic` shows a preview card
-      and a corrupt one returns an error.
-- [x] **5.2 Verify `Bun.serve` body handling**: 40 MB file does not sit in
-      memory; set `maxRequestBodySize` explicitly (D S9.6). Done when a 40 MB upload
-      works and a 41 MB one returns 413.
-      Result (2026-10-21, Bun 1.4.2): passes; streamed, RSS ~45 MB; 413 also for chunked
-      bodies; set the limit explicitly (default is 128 MiB); remove the temp file when
-      the body iterator throws; no small `idleTimeout` (D S9.6, P S14). Re-check
-      with a real slow client in 5.3.
-- [x] **5.3 Client upload with progress**: `XMLHttpRequest` per file,
-      `upload.onprogress` -> progress bar on the card, concurrency 3, states
-      queued/uploading/done/failed + retry, abort on remove (P S11.1). Done when a
-      large file shows a moving bar and a killed server shows "failed".
-- [x] **5.4 Hash safety**: `hash` validated `^[0-9a-f]{64}$` everywhere, extension
-      whitelist, no path built from user text (P S9). Done when
-      `GET /files/uploads/../../etc/passwd` returns 400/404.
-
-## M6 - Ingest: metadata and palette
-
-- [x] **6.1 Tool detection** at start: `mediainfo`, `exiftool`/`exiv2`,
-      `magick`/`convert`; `GET /api/capabilities`. Done when it lists what is
-      installed here (`convert` IM6, `exiftool`, `mediainfo`).
-- [x] **6.2 Probe**: `mediainfo --Output=JSON` and `exiftool -json -n` in
-      parallel, each with timeout and output cap, argv arrays, `--` before the
-      file (P S9). Done when a JPEG yields width, height, orientation.
-- [x] **6.3 Palette**: `convert f[0] -auto-orient -resize 128x128 -colors 8
-      -depth 8 -format %c histogram:info:-` -> ordered `{hex, weight}`; when
-      `capabilities.imgproc` is present use `opencv-imgproc palette --in=<f>
-      --count=8` instead (JSON `colors` hex list, argv form `--name=value`), falling
-      back to ImageMagick (also for weights) (the imgproc path is task 11.1a; M6
-      is ImageMagick only); `padding`
-      = 2 colours, second far from the first in OKLab (own 15 lines) (P S6.2 step
-      5). Done when a unit test with a two-colour PNG returns both, weighted.
-- [x] **6.4 Sidecar**: write `uploads/<hash>.json` (temp + rename) with
-      everything above; degrade to `errors: []` instead of rejecting. Upload
-      response returns the sidecar. Done when the file appears next to the image.
-- [x] **6.5 Cards use the palette**: extended preview gradient from the two
-      `padding` colours (P S11.1). Done when a portrait photo shows colour
-      padding left and right.
-
 ## M7 - Existing uploads (list, SSR, delete)
 
-- [x] **7.1 `GET /api/uploads`**: read `uploads/*.json`, newest first.
-- [x] **7.2 `GET /files/uploads/:hash.:ext`** (validated, `Cache-Control`).
-- [x] **7.3 SSR the list**: `/:lang/new` renders cards for files already on
-      disk and a `<script type=application/json id=boot>`; the client adopts
-      them (no flash). Done when a reload keeps the cards.
-- [x] **7.4 `DELETE /api/uploads/:hash`** removes image and sidecar; delete
-      button on the card calls it. Done when the files vanish from `uploads/`.
-- [x] **4.4 Square crop on the upload card (decided)**: every card shows the photo zoomed in to a square;
-      dragging pans the crop along the long axis; cursor `ns-resize`/`ew-resize` on desktop, a double-arrow
-      icon on touch, nothing for square photos; the yellow fit triangle goes. Tasks in `docs/EDITOR.md` E98-E103.
-- [x] **7.6 Ownership and expiry (2026-10-28)**: uploads belong to the `wb-session` cookie and expire with it; list and delete only for the owner (`docs/EDITOR.md` E104, `docs/PLAN.md` S6.2).
 - [ ] **7.7 Collage use case (2026-10-28)**: first placement, touch transform handles, simple/freehand clip, clip preview, edit clip (`docs/EDITOR.md` E112-E126, `docs/UX-REQUIREMENTS.md` section I); E117/E118: auto clip and grabCut with opencv.js, trimmed build.
 - [ ] **7.5 Quota**: total `uploads/` size cap with a translated error (P S9).
 
@@ -482,9 +315,6 @@ the lock lives in E31/E67.
       same step model; SSR, thumbnails and the viewer keep SVG. Measure first. Needs a
       vendored copy under `vendor/` (served as-is, no build step).
 
-- [ ] **11.0 `opencv-imgproc.js` in qjs-opencv** (spec: `docs/opencv-imgproc.md`; done in
-      that project via the handoff prompt). Done when `qjsm opencv-imgproc.js
-      capabilities` runs and the spec's acceptance tests pass.
 - [ ] **11.1 Server glue** `server/media/imgproc.js`: detect the tool, write the job
       JSON, spawn with timeout and minimal env, parse the one-line JSON result,
       `GET /api/capabilities.imgproc`. Done when a cutout job returns the result
@@ -522,9 +352,6 @@ the lock lives in E31/E67.
 
 ## M12 - Graph view (after the editor's save phase; design and numbers in `docs/GRAPH.md`)
 
-- [x] **12.0 Decide** (2026-10-22): shared landscape, visibility owner/group/public,
-      positions owner-defined, server-side cached tiles later. Still open: `docs/GRAPH.md`
-      S5 (edge kinds confirmation, who may link where, collaboration).
 - [~] **12.1 Rooted neighbourhood API** (built in a smaller form: `GET /api/graph` lists all visible nodes and their links, `graphOf` in `server/api/graph.js`; open: root / depth, windows, `rev`, ETag, the 10 000-user timing) `GET /api/graph?root=<id>&depth=<n>`: nodes
       with child counts (`+N` badges), edges, `rev`, ETag/304, brotli; ordered
       children windowed (`?offset=&limit=`); visibility filter in the traversal
@@ -570,16 +397,6 @@ the lock lives in E31/E67.
       returns nothing from `identify`); try `SearchServer` with `origins=gazetteer` for named venues;
       evaluate the opendata.swiss museum sets, the MySwitzerland API (check it still exists) and
       swisscollections. Done when each is marked usable or dropped in `docs/GRAPH.md` S1.6.
-- [x] **12.6f Places housekeeping** (2026-10-29, `docs/GRAPH.md` S1.5 point 6): (a) migration 4 renames the
-      places of the old gazetteer to `Name (KT)` and merges duplicates; (b) cell-titled places snap to a
-      cell that touches them (`titled()` in `server/api/places.js`); (c) decided: nodes saved before
-      migration 2 get no suggestions, the position is gone; (d) decided: the chip's *Not now* stays per
-      browser, the panel is the durable list; (e) answered suggestions are purged when the panel opens.
-      Tests: `tests/place-housekeeping.test.js`.
-- [x] **12.6b Node lock** (built: `server/api/locks.js`, `server/db/nodes.js`, `client/editor/io/lock.js`, `tests/locks.test.js`; **open: `canBreak` in `locks.js` still returns true for everybody** ("the PoC has no owners"), now that accounts exist only the owner should break a lock): `node_locks` table, `POST /api/nodes/:id/lock` (take/renew),
-      `DELETE` (release), expiry after ~60 s without heartbeat, owner may break;
-      the editor (`docs/EDITOR.md` E67) takes the lock on open, shows "locked by <name>" read-only when
-      refused. Ops and saves are rejected without the lock.
 - [ ] **12.7 Groups** (with accounts): create group, invite/accept/leave, promote to
       `admin`, set a node's visibility to `group` (one `group_id`); ops are allowed
       for the owner and the admins of the node's group only; the cache key includes the viewer's
@@ -607,34 +424,6 @@ Minimal on purpose; everything not listed is deferred (`docs/GALLERY.md` S0b).
       pictures, dim ambient, seeded starfield, dispose); `static/gallery-demo.html` (dev aid, `?n=40`
       tours the auto plan). Textures: `style.wall|floor|corridor.texture = { color, roughness?, tile }` (urls, metres per repeat) are applied; the auto plan has looks (`autoplan.js` LOOKS, `?look=warm|walnut|stone` on the node page): warm (default) = WoodFloor034 pine floors, tinted Plaster001 walls, Marble017 on the bridges; walnut = WoodFloor014; stone = marble and concrete (ambientCG, CC0, `static/textures/`). Open: the node's own texture photos as the source (13.1), fake light wash for
       the pictures beyond the 6 spots, context-loss handling in the host (13.6).
-- [x] **13.4 Walking**: `client/gallery/walk.js` (circle vs wall segments, floor-only movement, eye follows the
-      floor height, pitch limit) and `controls.js`: W A S D / arrows / Q E / shift, pointer lock and mouse look,
-      touch: left half a stick, right half drag-look, tap a picture to open it. Tested (`tests/gallery-walk.test.js`).
-- [x] **13.5 Auto-hang**: `hang.js` slots and `hang()`, `items.js` (child nodes with tiles in edge order,
-      else the node's own photos, no textures); tap on a picture opens its node.
-- [x] **13.6 Host**: `client/components/GalleryView.js` on the node page (`NodePage.js`): the node's own view is the
-      poster with an "enter" button (offered for list/album/gallery nodes, nodes with child nodes, slide shows
-      and grids with at least two pictures); `client/gallery/session.js` loads on enter (three.js with it),
-      one live canvas, fullscreen (Fullscreen API, else a page-filling class), leave disposes, no WebGL or a
-      lost context shows a message. The server adds the visible `child` edges to the node page's boot data.
-      Tested in headless Chrome (software GL): enter, walk, fullscreen, leave. Open: stage-sized canvas
-      resize while fullscreen on a phone, a per-node `scene` plan instead of the auto plan (13.1).
-- [x] **13.8 Auto plan** `client/gallery/autoplan.js` (done, tested): a node without a
-      drawn plan, e.g. a plain `list` such as "Sous-soul Vitrines", gets a generated one: a
-      row of 12 x 8 m rooms joined by 6 m corridors, as many rooms as the children need
-      (`docs/GALLERY.md` S3.6). The host uses it for every gallery until `scene` (13.1) exists.
-- [x] **13.9 Gallery of all nodes** (the "Show" tab; first built at `/:lang/gallery` as a link grid of every node with a tile plus a 3D gallery of them all, replaced 2026-11-05 by `/:lang/view`, the galleries as cards, `docs/GALLERY.md` S5b; `items.js` `nodeItems` is no longer used by the page).
-- [x] **13.10 Stale tiles**: a node saved before server-side tiles (or as a plain photo collage) showed one
-      photo in the graph and the gallery. `needsRender` (`server/media/raster.js`) now also covers photo-only collages
-      (several photos on page 0, or one faded, blended or clipped); `bun tools/retile.js [--dry] [--force] [ids]`
-      (`server/node/retile.js`) re-renders the stale ones, the node itself untouched. **Do not run it**: tiles are now rendered in the browser on save (WYSIWYG).
-- [x] **13.11 Guided walk** (`stations.js`, `route.js` A* over the floor, `tour.js`, `controls.js` modes, `session.js`,
-      HUD in `GalleryView.js`): the gallery starts guided at picture 1; arrows / Space / swipe / buttons go to the next or
-      previous picture (a sideways glide along a wall, a routed walk across corners, doors and corridors), wheel / pinch /
-      Up-Down zoom (field of view, 70 to 10 degrees), a tap on a picture goes to it and the next tap zooms to fill the stage,
-      Open is a button, W A S D or Q E hand over to free walking, G or the button back. Zoomed in, the picture is swapped for
-      a sharper one (`GET /api/nodes/:id/large`: the baked photo, or a 1600 px render cached as `<tile>.large.jpg`; 4 stay
-      loaded). No automatic slide show (decided). Sky: shader stars with twinkle, colour temperatures and a Milky Way band.
 - [ ] **13.12 Moving works, design** (decided 2026-10-29): a hung work may be an overhead projector with a slide show or a
       machine (Tinguely / Luginbuehl style) as a vector animation, besides the still canvas. Recorded in `docs/GALLERY.md` S5.2
       (kinds, prop, canvas renderer, budget, safety, guided walk), S9 and S10 (Q7-Q9), and in `docs/EDITOR.md` S2.3c (motors),
@@ -654,8 +443,6 @@ Minimal on purpose; everything not listed is deferred (`docs/GALLERY.md` S0b).
 - [ ] **13.15 Motion safety and budget** (Q9): `prefers-reduced-motion` shows the rest pose with a HUD "motion off" button;
       no blink faster than 0.5 s and no cross-fade shorter than 0.3 s (WCAG 2.3.1); a hidden tab or a lost context pauses.
       Done when the system setting stands every moving work still, in a browser test.
-- [x] **13.7 Plan layer in the 2D editor** (`docs/EDITOR.md` E75; built: `client/editor/core/walls.js`, the acute-corner refusal in `model.js`, `shape.wall`): wall layer with height; rooms =
-      closed, corridors = lines; refuse corners sharper than 90 degrees.
 
 ## Docs and housekeeping (do alongside, not blocking)
 
@@ -672,10 +459,5 @@ Minimal on purpose; everything not listed is deferred (`docs/GALLERY.md` S0b).
 - [ ] **H4 Tests**: `bun test` for router/ingest/palette/i18n parity; hostile
       inputs (traversal, extension mismatch, oversize, zero byte, tool missing)
       (P S13).
-- [x] **H5 Resolve open questions** (P S15): all decided: SHA-256, upload formats
-      (jpg/jpeg/png/heif/heic, HEIC extracted), baked JPEG without raising source quality (q99 only for non-JPEG sources; alpha: WebP/PNG), alpha on
-      cutout, server-side clip, videos out, node naming, no handwriting.
 - [ ] **H7 Keep the companion docs in step**: `docs/GRAPH.md`, `docs/GALLERY.md`, `docs/PLAN.md`,
       `docs/DESIGN.md` 4a/4.2.1/4.4/4.5 and this file must agree (decisions of 2026-10-22).
-- [ ] **H6 Commit hygiene**: commit `docs/DESIGN.md`, `docs/PLAN.md`, `TODO.md`,
-      `CLAUDE.md` and the `attic/` move as separate commits.
