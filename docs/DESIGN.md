@@ -537,3 +537,16 @@ Hyperfy (GPL-3.0), full social-VR stacks (Hubs).
 - *(Resolved 2026-10-21)* **Background removal**: `cv.grabCut` is bound in `qjs-opencv/js_imgproc.cpp` (the earlier search only looked in `src/` and `include/`), is exercised by `tests/test_grabcut.js`, and is present in the built `opencv.so`. `readNetFromONNX` and `createBackgroundSubtractor*` are bound too; `StaticSaliency*` and `guidedFilter` are not. The tool is specified in `opencv-imgproc.md`.
 - **Preact 11.0.1** compatibility with `htm` and `preact-render-to-string` (not tested).
 - Browser support of pointer pressure and `touch-action` combinations on iOS Safari.
+
+## 10. RPC wire format (lib/rpc.js, 2026-12-27)
+
+- Every message is one `structured-data` list (`encode(message)`), carried by the transport codec (json, bjson, none, js).
+  Reason: one value codec instead of the old per-value `SerializeValue`/`DeserializeValue` descriptors.
+- `lib/structured-data.js` is a copy of qjs-modules `lib/structured-data.js`, imported relatively so that browsers, node,
+  bun and qjsm load it without an import map. Keep it in sync by copying; do not edit it here.
+- Remote object arguments travel as a registered class `rpc.instance` (the instance id), so no user object can be
+  mistaken for one.
+- Functions, promises and unregistered symbols are not sent. Method and property lists leave them out or describe them.
+  A call whose argument or reply cannot be encoded rejects instead of hanging.
+- Old and new peers cannot talk to each other; a message that does not decode closes the connection.
+- Blob and File can be encoded on qjsm only.
